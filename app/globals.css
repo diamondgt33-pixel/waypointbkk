@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #FFF3E3;
+  --paper: #FFFFFF;
+  --paper-dim: #FBEBDA;
+  --ink: #2B1A12;
+  --text: #2B1A12;
+  --mute: rgba(43, 26, 18, 0.62);
+  --line: rgba(43, 26, 18, 0.13);
+  --brand: #E4572E;
+  --brand-hover: #C23F1D;
+  --sage: #F28C28;
+  --gold: #FBB03B;
+  --clay: #C23F1D;
+  --shadow: 0 10px 30px rgba(43, 26, 18, 0.10);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-paper: var(--paper);
+  --color-paper-dim: var(--paper-dim);
+  --color-ink: var(--ink);
+  --color-text: var(--text);
+  --color-mute: var(--mute);
+  --color-line: var(--line);
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-sage: var(--sage);
+  --color-gold: var(--gold);
+  --color-clay: var(--clay);
+  --shadow-brand: var(--shadow);
+  --font-display: var(--font-fraunces), var(--font-noto-thai), serif;
+  --font-sans: var(--font-inter), var(--font-noto-thai), sans-serif;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+}
+
+@media print {
+  body.printing > *:not(#print-voucher) {
+    display: none !important;
+  }
+  #print-voucher {
+    display: block !important;
+  }
+}
+
+#print-voucher {
+  display: none;
+}
