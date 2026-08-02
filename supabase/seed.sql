@@ -2,6 +2,10 @@
 -- DEFAULT_GALLERY / DEFAULT_HERO_SLIDES / DEFAULT_PACKAGES / DEFAULT_REVIEWS /
 -- DEFAULT_SETTINGS, with the dead `zh` fields dropped).
 -- Run this once per project, AFTER schema.sql.
+-- Idempotent: tours/vehicles/settings/section_visibility use "on conflict do nothing"
+-- (they have a natural unique key); hero_slides/packages/reviews/tour_stops don't, so
+-- each of those blocks is guarded to only insert if the table is still empty — safe to
+-- re-run without creating duplicates either way.
 
 -- ============================================================================
 -- Tours
@@ -100,11 +104,17 @@ insert into tours (slug, km, color, categories, rating, review_count, price_thb,
   array['รถ SUV ไฟฟ้า Xpeng G6 ส่วนตัว','คนขับท้องถิ่นและถ่ายภาพไม่จำกัด','วิดีโอสรุปทริปสั้นๆ','น้ำดื่มและขนมว่าง','รับ-ส่งถึงโรงแรม','รวมค่าทางด่วนและที่จอดรถ'],
   array['Khao Yai National Park entrance fee','Primo Piazza entrance fee if applicable','Hokkaido Flower Park entrance fee (seasonal)','Meals and drinks'],
   array['ค่าเข้าอุทยานแห่งชาติเขาใหญ่','ค่าเข้า Primo Piazza (ถ้ามี)','ค่าเข้า Hokkaido Flower Park (ตามช่วงเวลา)','ค่าอาหารและเครื่องดื่ม']
-);
+)
+on conflict (slug) do nothing;
 
 -- ============================================================================
--- Tour stops (itinerary) — referenced by tour slug
+-- Tour stops (itinerary) — referenced by tour slug. Guarded so re-running seed.sql
+-- (e.g. after tours already existed via "on conflict do nothing" above) doesn't
+-- duplicate every stop.
 -- ============================================================================
+do $$
+begin
+if not exists (select 1 from tour_stops) then
 insert into tour_stops (tour_id, sort_order, time, name_en, name_th, desc_en) values
 ((select id from tours where slug='ayutthaya-heritage'), 0, '09:20', 'Wat Mahathat', 'วัดมหาธาตุ', 'Famous for the stone Buddha head entwined in tree roots, one of the most photographed spots in Ayutthaya.'),
 ((select id from tours where slug='ayutthaya-heritage'), 1, '10:20', 'Wat Phra Si Sanphet', 'วัดพระศรีสรรเพชญ์', 'The grandest temple within the old royal palace grounds, marked by three iconic chedis.'),
@@ -149,19 +159,30 @@ insert into tour_stops (tour_id, sort_order, time, name_en, name_th, desc_en) va
 ((select id from tours where slug='khao-yai-premium'), 3, '14:30', 'Primo Piazza', 'พรีโม่ พิอาซซ่า', 'An Italian-style vineyard and piazza with rolling hill views.'),
 ((select id from tours where slug='khao-yai-premium'), 4, '15:30', 'Hokkaido Flower Park (seasonal)', 'Hokkaido Flower Park (ตามฤดูกาล)', 'A seasonal flower field, open during cooler months.'),
 ((select id from tours where slug='khao-yai-premium'), 5, '16:30', 'Within Khaoyai', 'Within Khaoyai', 'A final scenic stop before the drive back to Bangkok.');
+end if;
+end $$;
 
 -- ============================================================================
--- Hero slides (empty images/captions — admin uploads real banner photos)
+-- Hero slides (empty images/captions — admin uploads real banner photos). Guarded —
+-- no natural unique key, so only seed if the table is still empty.
 -- ============================================================================
+do $$
+begin
+if not exists (select 1 from hero_slides) then
 insert into hero_slides (image_url, color, caption_en, caption_th) values
 ('', 'linear-gradient(135deg,#7a6a3a,#241c14)', '', ''),
 ('', 'linear-gradient(135deg,#a2603f,#241c14)', '', ''),
 ('', 'linear-gradient(135deg,#2f6a5e,#12241f)', '', ''),
 ('', 'linear-gradient(135deg,#3a5a6e,#141f26)', '', '');
+end if;
+end $$;
 
 -- ============================================================================
--- Packages
+-- Packages. Guarded — no natural unique key, so only seed if the table is still empty.
 -- ============================================================================
+do $$
+begin
+if not exists (select 1 from packages) then
 insert into packages (price_thb, unit_en, unit_th, featured, name_en, name_th, desc_en, desc_th, features_en, features_th) values
 (2500, '/ day', '/ วัน', false,
   'Day Trip', 'ทริปวันเดียว',
@@ -184,29 +205,40 @@ insert into packages (price_thb, unit_en, unit_th, featured, name_en, name_th, d
   array['Van + driver (up to 8)','Photographer + trip recap video','Help planning lodging & meals','Unlimited plan changes before departure'],
   array['รถตู้ + คนขับ (นั่งได้ 8 คน)','ช่างภาพ + วิดีโอสรุปทริป','ผู้ช่วยวางแผนที่พักและร้านอาหาร','ปรับแผนได้ไม่จำกัดก่อนเดินทาง']
 );
+end if;
+end $$;
 
 -- ============================================================================
--- Reviews (admin-added seed reviews default approved)
+-- Reviews (admin-added seed reviews default approved). Guarded — no natural unique
+-- key, so only seed if the table is still empty.
 -- ============================================================================
+do $$
+begin
+if not exists (select 1 from reviews) then
 insert into reviews (name, country, rating, text_en, text_th, approved) values
 ('Emma Johnson', 'United Kingdom', 5, 'Amazing experience! WaypointBKK is a great guide and photographer. Highly recommended!', 'ประสบการณ์ยอดเยี่ยม ไกด์และช่างภาพเก่งมาก แนะนำเลยค่ะ', true),
 ('Michael Smith', 'Australia', 5, 'The SUV is very comfortable and the itinerary was perfect. We had a wonderful day!', 'รถ SUV สบายมาก แพลนทริปเป๊ะ วันนั้นสนุกมากครับ', true),
 ('Li Xiaoming', 'China', 5, 'A wonderful one-day trip, the driver was very professional and helped us take great photos!', 'ทริปวันเดียวที่ดีมาก คนขับมืออาชีพช่วยถ่ายรูปสวยๆให้เยอะเลย', true),
 ('Sophie Martin', 'France', 5, 'Perfect! Premium service, friendly guide, and gorgeous photos.', 'สมบูรณ์แบบ บริการดี ไกด์เป็นกันเอง รูปสวยมาก', true);
+end if;
+end $$;
 
 -- ============================================================================
 -- Settings + vehicle
 -- ============================================================================
 insert into settings (id, fuel_price_per_liter, extra_km_per_day, photographer_day_rate) values
-(true, 34, 60, 2000);
+(true, 34, 60, 2000)
+on conflict (id) do nothing;
 
 insert into vehicles (slug, label_en, label_th, day_rate, km_per_liter, max_adults, max_with_child, vehicle_photo_url, vehicle_color) values
 ('suv', 'Xpeng G6 SUV — up to 4 adults (5 with 1 child)', 'SUV Xpeng G6 — ผู้ใหญ่นั่งได้ 4 คน (5 คน หากมีเด็กเล็ก 1 คน)',
-  3500, 10, 4, 5, '', 'linear-gradient(135deg,#3a5a6e,#141f26)');
+  3500, 10, 4, 5, '', 'linear-gradient(135deg,#3a5a6e,#141f26)')
+on conflict (slug) do nothing;
 
 -- ============================================================================
 -- Section visibility (all visible by default)
 -- ============================================================================
 insert into section_visibility (section_id, visible) values
 ('hero', true), ('availability', true), ('tours', true), ('whyus', true),
-('promo', true), ('reviews', true), ('trust', true), ('planner', true), ('newsletter', true);
+('promo', true), ('reviews', true), ('trust', true), ('planner', true), ('newsletter', true)
+on conflict (section_id) do nothing;
