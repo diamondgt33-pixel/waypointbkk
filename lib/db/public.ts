@@ -71,7 +71,7 @@ export async function listApprovedReviews(client: DB): Promise<Review[]> {
 
 export async function getSettings(client: DB): Promise<Settings | null> {
   const { data } = await client.from("settings").select("*").maybeSingle();
-  return (data as Settings) ?? null;
+  return (data as unknown as Settings) ?? null;
 }
 
 export async function listVehicles(client: DB): Promise<Vehicle[]> {

@@ -185,7 +185,7 @@ export interface NewsletterSignup {
 // without it, select()/insert() return types silently collapse to `never`.
 type Tables<T> = { Row: T; Insert: Partial<T>; Update: Partial<T>; Relationships: [] };
 
-export interface Database {
+export type Database = {
   public: {
     Tables: {
       tours: Tables<Tour>;
@@ -207,4 +207,4 @@ export interface Database {
     Views: Record<string, never>;
     Functions: Record<string, never>;
   };
-}
+};

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Fraunces, Inter, Noto_Sans_Thai } from "next/font/google";
-import { LangProvider } from "@/lib/i18n/LangContext";
+import { VoucherProvider } from "@/lib/voucher";
 import "./globals.css";
 
 const fraunces = Fraunces({
@@ -38,7 +38,7 @@ export default function RootLayout({
       className={`${fraunces.variable} ${inter.variable} ${notoSansThai.variable}`}
     >
       <body className="min-h-screen font-sans antialiased">
-        <LangProvider>{children}</LangProvider>
+        <VoucherProvider>{children}</VoucherProvider>
       </body>
     </html>
   );

@@ -51,3 +51,21 @@ body {
 #print-voucher {
   display: none;
 }
+
+.voucher-inner { max-width: 700px; margin: 0 auto; padding: 30px; font-family: var(--font-sans); color: #111; }
+.voucher-inner h1 { font-family: var(--font-display); font-size: 1.8rem; margin-bottom: 2px; }
+.voucher-inner .vsub { font-size: 0.8rem; color: #666; margin-bottom: 24px; }
+.voucher-inner h2 { font-family: var(--font-display); font-size: 1.1rem; margin: 22px 0 10px; border-bottom: 2px solid #1f4d3f; padding-bottom: 4px; }
+.voucher-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 20px; font-size: 0.9rem; margin-bottom: 6px; }
+.voucher-grid div span { display: block; font-size: 0.7rem; text-transform: uppercase; color: #777; letter-spacing: 0.03em; }
+.voucher-stop { display: flex; gap: 10px; margin-bottom: 8px; font-size: 0.86rem; }
+.voucher-stop b { flex-shrink: 0; width: 60px; color: #1f4d3f; }
+.voucher-rules { font-size: 0.86rem; line-height: 1.7; padding-left: 20px; }
+.voucher-pay-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; margin-top: 6px; }
+.voucher-pay-table td { padding: 8px 0; border-bottom: 1px solid #ddd; }
+.voucher-pay-table td:last-child { text-align: right; font-weight: 600; }
+.voucher-pay-table tr.total td { font-weight: 700; font-size: 1.05rem; border-bottom: 2px solid #111; }
+.voucher-footer { margin-top: 30px; font-size: 0.78rem; color: #666; text-align: center; border-top: 1px solid #ddd; padding-top: 16px; }
+@media print {
+  @page { margin: 16mm; }
+}
